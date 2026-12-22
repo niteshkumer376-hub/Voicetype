@@ -5,7 +5,8 @@ Makefile
 *.entitlements
 .github/
 *.py
-*.ps1
+/*.ps1
+!web/downloads/*.ps1
 *.bat
 requirements.txt
 pyproject.toml
