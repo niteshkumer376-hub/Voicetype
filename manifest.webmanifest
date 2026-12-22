@@ -1,0 +1,25 @@
+{
+  "name": "Voice-type: Unlimited Voice Dictation",
+  "short_name": "Voice-type",
+  "description": "Free, private, unlimited voice dictation for Android, Mac, Windows & Web. Founder Nitish.",
+  "start_url": "./index.html#studio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFEB",
+  "theme_color": "#034F46",
+  "icons": [
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
