@@ -1,0 +1,16 @@
+desktop/
+Sources/
+Resources/
+Makefile
+*.entitlements
+.github/
+*.py
+*.ps1
+*.bat
+requirements.txt
+pyproject.toml
+Pipfile
+Info.plist
+LICENSE
+ThirdPartyNotices.md
+README.md
