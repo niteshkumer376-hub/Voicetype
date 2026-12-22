@@ -1,0 +1,10 @@
+# Voice-type
+
+> Free, private, unlimited voice dictation for Mac, Windows, Linux, and Web. Founder Nitish.
+
+- Unlimited daily voice dictation with Today's Words Used Dashboard
+- Hold-to-talk, toggle dictation, and lock mode for long recording with customizable shortcuts
+- Nearby app context and custom vocabulary cleanup
+- Selection-aware and voice-command Edit Mode
+- Groq default (`whisper-large-v3` and `openai/gpt-oss-20b`), OpenAI-compatible APIs, and local models (Ollama / local Whisper)
+- Zero own backend server and optional Zero-Data Ephemeral Mode
