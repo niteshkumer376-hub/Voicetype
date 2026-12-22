@@ -1,14 +1,5 @@
 __pycache__/
-*.py[cod]
-*$py.class
 .venv/
-venv/
-dist/
 build/
+dist/
 *.spec
-.DS_Store
-Thumbs.db
-desktop/build/
-desktop/dist/
-voice_stats.json
-*.log
