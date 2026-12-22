@@ -1,144 +1,69 @@
-# Voice Type for Windows
+# Voice Type
 
-Voice Type is a local, free desktop dictation and typewriter app with unlimited daily words and a live Today's Words Dashboard. The Windows port uses the original fonts, icon, paper and ink palette, with native Windows shortcuts, microphone capture, UI Automation, clipboard and notification-area integration.
+**Stop typing. Start talking.**
+Free, private, unlimited voice dictation for **Web** and **Windows Desktop**, built with zero own servers, custom shortcuts (**Hold to Talk**, **Toggle**, **Lock Mode**), nearby app context, custom vocabulary, selection-aware **Edit Mode**, **Groq** default / OpenAI-compatible / local models, and a live **Today's Words Used Dashboard**.
 
-See [Windows port coverage](PARITY.md) for the macOS feature mapping, native
-Windows equivalents and verification scope.
+---
 
-## Install and run
+## Project Structure
 
-Use Windows 10 or 11 and Python 3.11 or later with Tcl/Tk and pip enabled.
-From the repository root in PowerShell:
+- `vercel.json` & `.vercelignore` — Zero-config Vercel deployment (`framework: null`, `outputDirectory: "web"`) ignoring desktop/Mac native files
+- `index.html` — Root redirect for GitHub Pages (`./web/index.html`)
+- `web/` — Live Browser Studio, Today's Dashboard & Android Full-Screen PWA (`index.html`, `standalone.html`, `manifest.webmanifest`, `sw.js`, `css/voice-type.css`, `js/voice-type.js`, `downloads/Voice-type-Windows-Setup.ps1`)
+- `desktop/` — Windows Desktop Tray App (`voice_type_desktop.py`, `Start-VoiceType.bat`, `settings.py`, `build.ps1`, `install.ps1`, `requirements.txt`)
+- `Sources/`, `Makefile`, `Info.plist`, `VoiceType.entitlements`, `Resources/` — Native macOS Swift app & shared editorial assets
+- `.github/workflows/build-releases.yml` — Automated Windows `.exe` & macOS `.app` release builds on GitHub
 
-```powershell
-python -m venv desktop\.venv
-desktop\.venv\Scripts\python.exe -m pip install -r desktop\requirements.txt
-desktop\.venv\Scripts\python.exe desktop\voice_type_desktop.py
-```
+---
 
-The first-run setup walks through provider credentials, microphone access,
-shortcuts, optional context, Edit Mode, vocabulary, startup, overlay and a test
-dictation. Use a [Groq API key](https://console.groq.com/keys) or an OpenAI-compatible
-provider of your choice. The window can be closed to keep Notype running in
-the notification area, reopened from the tray, or quit entirely.
-
-## Dictation
-
-- **Hold Ctrl+Shift+Space** to talk, then release to insert the result.
-- **Tap Ctrl+Alt+Space** to start and stop a longer dictation.
-- **Ctrl+Alt+V** sends the most recent successful transcription again.
-
-Change or disable shortcuts in General settings. The shortcut recorder supports
-individual modifier sides and modifier-only shortcuts such as Right Ctrl. Use
-double-tap locking to keep a hold recording running or extend the hold shortcut
-into a toggle shortcut. A configurable start delay and adjustable recording
-overlay help avoid accidental starts and show recording progress. On Windows,
-the Fn key is often handled by keyboard firmware, so Windows-visible keys make
-better global shortcuts.
-
-Notype can use context for names and technical words, preserve exact wording
-globally or per shortcut, translate into a selected language, apply custom
-vocabulary and cleanup prompts, use voice macros, route speech to running apps,
-and submit with a spoken “press enter” when enabled. Automatic Edit Mode
-transforms highlighted text with a spoken instruction. Manual Edit Mode uses
-an additional modifier. Failed edits leave the original selection intact.
-
-## Providers and input
-
-The default speech model is `whisper-large-v3`, and the default cleanup model
-is `openai/gpt-oss-20b` on Groq. Configure speech and cleanup endpoints, models,
-keys and languages independently, including local OpenAI-compatible providers.
-Remote endpoints require HTTPS. A speech key is reused only if the endpoint
-matches. Optional realtime streaming uses the provider's transcription socket
-and retains a local audio buffer for file-transcription fallback. A configured
-fallback cleanup model handles model failures and rate-limit cooldowns.
-The configurable audio size limit defaults to 24 MB to fit Groq file uploads;
-recording stops at that limit, and supported devices capture speech-sized WAVs.
-
-Windows UI Automation can capture limited nearby text, and the optional vision
-context setting sends an active-window screenshot to the configured vision
-model. Desktop screenshot fallback has a separate opt-in. Custom context and
-cleanup prompts can be tested explicitly in the Prompt test dialog.
-
-The automatic insertion path uses Unicode input or clipboard paste as appropriate.
-Preserve clipboard restores the full clipboard data object when possible, unless
-the user copied something else in the meantime. Windows clipboard-history
-participation is separately configurable. Original-field insertion verifies the
-field and text state, uses undoable background writes for supported Win32 edit
-controls, or safely reactivates and rechecks UI Automation controls before
-input. A changed, protected, inaccessible or uncertain field leaves the result
-available through Paste Again. Elevated applications may need manual copying.
-
-## Typewriter
-
-The Letters tab keeps a local library of paper letters, each with a 3,000-glyph
-limit. Speak into a letter to compose prose, headings, tables and diagrams. Use
-strike-through or erase correction, paper formats and tones, ink, ribbon, scale,
-margins, stamps and flowers. The desk includes a typewriter machine, sound and
-bell controls, lamp settings, a floating quick-letter widget, search and Recently
-Deleted. Letters autosave locally, and can be copied, backed up, restored,
-imported from a Mac Typewriter JSON backup, and exported to text, PDFs and
-paper or story images.
-
-## Privacy and local storage
-
-- Credentials are session-only unless you choose Windows Credential Manager.
-- Audio goes directly to the configured speech provider; enabled cleanup and
-  context go directly to the configured text provider. The warm-microphone option
-  explicitly keeps your selected input stream open between recordings, discarding
-  idle frames. It may affect Bluetooth playback and battery life.
-- Dictation history stays in memory by default. Optional saved Run log entries use
-  Windows user encryption (DPAPI) at `%LOCALAPPDATA%\Notype`. Audio and captured
-  context are retained only when independently enabled. Older retained audio and
-  screenshots are trimmed to bound storage. Run log supports raw/result copying,
-  playback, retry, individual deletion and clearing all history.
-- User-authored Typewriter letters are locally autosaved. Preferences, user-entered
-  prompts and vocabulary live under `%LOCALAPPDATA%\Notype`.
-- The optional playback-mute setting restores the audio state Notype changed when
-  dictation ends. Launch at login is an opt-in current-user startup registration.
-
-The Windows client uses the OS-supported microphone stream for low-latency
-warmup. Apple's proprietary AirPods mode switch is macOS-specific. Windows
-update checks use the official GitHub release metadata. Automatic installation
-requires an official Windows release asset, checksum and matching valid Windows
-publisher signature. Development binaries are unsigned.
-
-## Build a portable executable
+## 1. Run Web Studio & Android App (Zero Install)
 
 ```powershell
-Windows\.venv\Scripts\python.exe -m pip install pyinstaller
-./Windows/build.ps1 -Python (Resolve-Path Windows\.venv\Scripts\python.exe).Path -SelfTest
+python -m http.server 3030 --directory web
 ```
 
-Open `Windows\dist\Notype-Windows.exe`. The build includes the original Notype
-assets, dependency license metadata, and a synthetic self-test. To run the
-self-test directly, use `Notype-Windows.exe --self-test` from a terminal.
+Open **http://localhost:3030** (or your Vercel URL) in Chrome/Edge:
+- **Android Mobile:** Tap **📱 Android App → Install Android App** (or Chrome `⋮ → Install app`) to run full-screen on Android.
 
-Install the built executable for the current Windows user, with a Start Menu
-shortcut and optional desktop shortcut:
+- **Unlimited Daily Voice Typing:** Continuous Web Speech API stream with zero daily word caps.
+- **Today's Words Dashboard:** Real-time Today's Voice Words, Sessions Today, All-Time Words, Time Saved, and 7-Day Bar Chart.
+- **Shortcut Modes:** Hold to Talk, Toggle (`Ctrl+Shift+Space`), and Lock Mode (`Ctrl+Alt+Space`).
+- **Context & Custom Vocabulary:** Set Nearby App Context (`General`, `Email`, `Code / IDE`, `Chat`) and custom project terms/names.
+- **Selection-Aware Edit Mode:** Highlight text and say or type commands like *"make this shorter"* or *"turn this into bullets"*.
+- **Zero-Data Ephemeral Mode:** Toggle in Settings to keep everything in memory only and store nothing after closing the tab.
+
+---
+
+## 2. Run on Windows Desktop (`Start-VoiceType.bat`)
+
+Double-click `desktop\Start-VoiceType.bat` (auto-creates `.venv`, installs dependencies, and starts **Voice-type**), or run manually:
 
 ```powershell
-./desktop/install.ps1 -DesktopShortcut
+cd desktop
+pip install -r requirements.txt
+python voice_type_desktop.py
 ```
 
-## Verification
+## 3. Build on macOS 13+
+
+```bash
+make app
+```
+
+- Includes a built-in **Dashboard** tab tracking `Today's Voice Words`, `Sessions Today`, `All-Time Voice Words`, and daily history in `%LOCALAPPDATA%\VoiceType\voice_stats.json`.
+- Supports system-wide shortcuts (`Ctrl+Shift+Space`, `Ctrl+Alt+Space`, `Ctrl+Alt+V`) using Groq (`whisper-large-v3` & `openai/gpt-oss-20b`), OpenAI-compatible APIs, or local Whisper / Ollama models.
+
+### Build Standalone Windows `.exe` (Optional)
 
 ```powershell
-desktop\.venv\Scripts\python.exe -m unittest discover -s desktop -p 'test_*.py'
-desktop\.venv\Scripts\python.exe desktop\voice_type_desktop.py --self-test
+pip install pyinstaller
+powershell -ExecutionPolicy Bypass -File desktop\build.ps1 -SelfTest
 ```
 
-The tests use synthetic provider payloads, a loopback HTTP provider, a fake
-realtime socket, encrypted synthetic run history, and a hidden native Windows
-edit control. Manual Windows testing with microphone access and a test provider
-key should cover:
+Outputs `desktop\dist\VoiceType-Windows.exe`.
 
-- Hold, toggle, double-tap lock, modifier-only shortcuts, paste again and manual
-  Edit Mode in Notepad, a browser form and an Electron editor.
-- Audio permissions, microphone selection, warmup, recording overlay, mute,
-  realtime fallback, custom providers, exact wording and language.
-- Voice macros, original-field background insertion and focus restoration,
-  changed-selection handling, clipboard restoration, password controls and an
-  explicitly enabled submit command.
-- Optional screenshot context, credential storage, Run log retention/retries,
-  Typewriter dictation and import/export, startup and update verification.
+---
+
+## License
+
+See [LICENSE](LICENSE) and [ThirdPartyNotices.md](ThirdPartyNotices.md).
