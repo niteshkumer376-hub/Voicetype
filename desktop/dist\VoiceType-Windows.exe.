@@ -1,2 +1,0 @@
-pip install pyinstaller
-powershell -ExecutionPolicy Bypass -File desktop\build.ps1 -SelfTest
